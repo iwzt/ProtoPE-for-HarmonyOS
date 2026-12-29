@@ -237,6 +237,10 @@ struct Workspace {
   }
 
   aboutToDisappear(): void {
+    if (this.previewUiListener !== null) {
+      this.previewVm.offUiChanged(this.previewUiListener);
+      this.previewUiListener = null;
+    }
     LaunchIntentService.clearListeners();
     if (WorkspaceNavigationService.shouldPauseTeardown()) {
       this.chatVm.clearUiListeners();

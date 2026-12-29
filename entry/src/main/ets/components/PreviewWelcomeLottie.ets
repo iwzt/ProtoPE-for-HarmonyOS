@@ -17,18 +17,26 @@ export struct PreviewWelcomeLottie {
   private animateItem: AnimationItem | null = null;
   private animationData: Record<string, Object> | null = null;
   private canvasReady: boolean = false;
+  private loadRevision: number = 0;
 
   aboutToAppear(): void {
     this.loadAnimationData();
   }
 
   aboutToDisappear(): void {
+    this.loadRevision++;
+    this.canvasReady = false;
+    this.animationData = null;
     this.destroyAnimation();
   }
 
   private loadAnimationData(): void {
+    const revision: number = ++this.loadRevision;
     const context = getContext(this) as common.Context;
     context.resourceManager.getRawFileContent(LOTTIE_RAW_FILE).then((buffer: ArrayBuffer) => {
+      if (revision !== this.loadRevision) {
+        return;
+      }
       const decoder = util.TextDecoder.create('utf-8', { ignoreBOM: true });
       const jsonText = decoder.decodeToString(new Uint8Array(buffer));
       this.animationData = JSON.parse(jsonText) as Record<string, Object>;
